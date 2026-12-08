@@ -1,10 +1,10 @@
-// DRAFT ski skill tree, for Dan to review. Not loaded by the app yet (build.py doesn't inline it).
+// Ski skill tree (☰ → Sport). build.py inlines this after skills.js.
 // Same fields as skills.js. IDs are prefixed with K so they never clash with snowboard IDs.
 // Skiing has no stance, so there's no goofy left/right here: use outside/inside/downhill/uphill ski.
 // Order and terms follow BASI ski teaching: plough → plough-parallel → basic parallel → dynamic parallel,
 // using the fundamentals of balance, rotation (steering), edging and pressure.
-// Starting point (Dec 2026): Dan has skied reds on his last trip. Foundations and basic parallel on blue
-// start as done; parallel turns on red start as learning. Dan to adjust.
+// Starting point (Dec 2026, confirmed by Dan): skied reds last trip. Foundations and basic parallel on blue
+// are done; sideslip/hockey stop, skating, turn shape, pole plant, edging and parallel on red are learning.
 // Ski week goal (★): confident reds, short turns on reds and first carves.
 const SKI_SKILLS = [
 // ───────────── FOUNDATIONS (done; off by default) ─────────────
@@ -41,7 +41,7 @@ const SKI_SKILLS = [
   mistakes:["Short flicks across the fall line, so speed builds every turn.","Pushing the tails out sideways to brake (a 'Z' turn) instead of finishing the turn.","Looking at your skis; look two turns ahead."] ,
   area:"Long blues down into Val Claret or Tignes Le Lac, where you can hold one speed for a long way." },
 
-{ id:"KT3", branch:"trunk", row:2, col:1, name:"Sideslip & hockey stop", desc:"Sliding sideways down a slope on both edges, and stopping fast by twisting both skis across the hill.", tag:"either", pre:["KT1"], weak:"speed", start:"done",
+{ id:"KT3", branch:"trunk", row:2, col:1, name:"Sideslip & hockey stop", desc:"Sliding sideways down a slope on both edges, and stopping fast by twisting both skis across the hill.", tag:"either", pre:["KT1"], weak:"speed", start:"learning",
   test:"Sideslip 20 m down a blue facing each direction, then 5 hockey stops each way from a medium speed, stopping within 5 m.",
   drills:["Sideslip: skis across the hill, release the edges to slide, tilt them up to stop.","Hockey stop: from a straight run, unweight and twist both legs across the hill, then set the edges.","Practise to each side: stops to one side are nearly always weaker."],
   mistakes:["Leaning into the hill, so the skis slide away.","Turning the shoulders with the skis instead of keeping them facing downhill."],
@@ -53,7 +53,7 @@ const SKI_SKILLS = [
   mistakes:["Dropping the hand back after the touch, which twists the body.","Stabbing the pole too far forward or too hard."],
   area:"Any groomed blue." },
 
-{ id:"KT4", branch:"trunk", row:3, col:1, name:"Skating & poling on flats", desc:"Keeping moving on flat links by skating and double-poling instead of stopping.", tag:"solo", pre:["KT1"],
+{ id:"KT4", branch:"trunk", row:3, col:1, name:"Skating & poling on flats", desc:"Keeping moving on flat links by skating and double-poling instead of stopping.", tag:"solo", pre:["KT1"], start:"learning",
   test:"Skate 30 m on a flat link without stopping, then double-pole 30 m at a steady pace.",
   drills:["Skate: push off the edge of one ski, glide on the other, keep the tips apart.","Double-pole: plant both poles by your feet and push with your core, not just your arms.","Tuck slightly on gentle slopes into a flat to carry speed."],
   mistakes:["Standing up straight and running out of speed before the flat.","Skating with tips together so the skis cross."],

@@ -51,6 +51,18 @@ The main job is to **plan what to practise next**. Tracking progress comes secon
 - **Statuses:** locked / learning / done. When a skill moves from learning to done is **Dan's call**; the test is a guide. There's no XP or gamification ("keep it practical").
 - Notes, date achieved and video links are logged per skill.
 
+## Ski tree
+
+Added Dec 2026. Dan also skis and will ski the **second week** of the trip, with **lessons**. He skied reds on his last trip.
+
+- **Switch:** ☰ → Sport (🏂 Snowboard / ⛷ Ski), saved as `sport`. The header shows "· Ski" when the ski tree is on. Switching clears focus, highlight and details.
+- **Progress:** each sport has its own statuses, notes, homework, videos, dates, plan, branch switches and hidden tiles. Snowboard progress stays at the top level of the save, so old saves and older app versions are unaffected. Ski progress lives in `S.ski`, with defaults from `mergeSki()`. Theme, backup state and Dropbox are shared, and backups include both sports.
+- **Content:** in `skills_ski.js` (`SKI_SKILLS`, `SKI_SHORT`, `SKI_BINFO`). IDs are prefixed with `K`. It follows the BASI ski order (plough → plough-parallel → basic parallel → dynamic parallel), uses outside/inside/downhill ski instead of goofy left/right, and has the same field rules as the snowboard tree. It was independently reviewed in Dec 2026.
+- **Branches:** Foundations (done, off by default), Core skiing (lanes: Turns, Speed control, Terrain), and Carving and Freeride (on by default). Moguls, Park, Gates and Touring are off by default and reuse the colours of Ground tricks, Jumps, Boardercross and Backcountry.
+- **Starting point (Dan, Dec 2026):** foundations and basic parallel on blue are done. Sideslip/hockey stop, skating, turn shape, pole plant, edging and parallel on red are being learned.
+- **Ski goals (★):** short turns on reds, railroad tracks, and linked carves. The weak spot is assumed to be speed control on steeper pitches, the same as on the board.
+- **Today's plan and the instructor brief** use the active sport. The ski brief describes Dan as a skier, not goofy and not Hemel levels.
+
 ## Today's plan
 
 Reworked Nov 2026 after Dan pointed out that on lesson days the instructor decides, and on other days Dan rides with **Sophie**, a snowboarder. Assume a similar level to Dan and make no other assumptions about Sophie's level (Dan's call).
@@ -105,4 +117,5 @@ These were agreed as acceptance checks:
 1. **Before shipping content changes,** an independent review against BASI practice, checking goofy left/right, measurable tests, prerequisites and safety. Use a separate agent that didn't write the content.
 2. **Phone-size tests** at 390 px and 700 px: no sideways overflow, no overlapping cards, tap targets at least 44 px, no JS errors. See `tests/`.
 3. **Offline and backup:** the service worker serves the app with no network, and backup → wipe → restore round-trips.
-4. **Dropbox backup:** `tests/test_dropbox.py` runs against a fake Dropbox: connect, upload after a change, token refresh, no signal then catch-up, new phone restore without overwriting, disconnect and revoked access.
+4. **Sport switch:** `tests/test_sport.py` checks that an old save loads, ski progress is kept separate, the ski plan and brief are used, layout works at both sizes, and backup restores both sports.
+5. **Dropbox backup:** `tests/test_dropbox.py` runs against a fake Dropbox: connect, upload after a change, token refresh, no signal then catch-up, new phone restore without overwriting, disconnect and revoked access.

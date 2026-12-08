@@ -153,6 +153,9 @@ button.on .sw::after{left:29px;background:var(--bg)}
 .node.f-post{outline:3px dashed var(--next);outline-offset:2px}
 .secgap{height:30px}
 .b-found{--bc:var(--b-found)}
+/* Ski branches reuse board colours (declared on body so each theme's values apply) */
+body{--b-moguls:var(--b-ground);--t-moguls:var(--t-ground);--b-park:var(--b-jumps);--t-park:var(--t-jumps);--b-gates:var(--b-cross);--t-gates:var(--t-cross);--b-touring:var(--b-backcountry);--t-touring:var(--t-backcountry)}
+.b-moguls{--bc:var(--b-moguls)} .b-park{--bc:var(--b-park)} .b-gates{--bc:var(--b-gates)} .b-touring{--bc:var(--b-touring)}
 #fbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:none;background:var(--bg);border-top:3px solid var(--text);padding:10px 12px 14px;max-width:760px;margin:0 auto}
 #fbar.show{display:block}
 #fbar .t{font-weight:800;font-size:17px;margin-right:52px}
@@ -252,7 +255,7 @@ body.paper .prog,body.slate .prog{border-top-width:3px}
 </head>
 <body>
 <header>
-  <h1>⛰ On Edge</h1>
+  <h1>⛰ On Edge<span id="sportTag"></span></h1>
   <button class="hbtn primary" id="planBtn">Today's plan</button>
   <button class="hbtn" id="menuBtn" aria-label="Menu">☰</button>
 </header>
@@ -269,7 +272,7 @@ body.paper .prog,body.slate .prog{border-top-width:3px}
     <span>★ trip goal · ⚑ weak spot · 🎓 lesson · tap a skill to see its path</span>
   </div>
   <div id="tree"></div>
-  <p class="muted" style="margin-top:22px">Goofy stance: right foot forward; toeside turns go to your left, heelside to your right.</p>
+  <p class="muted" style="margin-top:22px" id="footNote"></p>
 </div>
 
 <div id="fbar"></div>
@@ -284,22 +287,27 @@ body.paper .prog,body.slate .prog{border-top-width:3px}
 </script>
 <script>
 const KEY="sbtree.v1";
-const BRANCH={found:"Foundations",trunk:"Core riding",carving:"Carving",freeride:"Freeride",ground:"Ground tricks",jumps:"Jumps",rails:"Rails & boxes",pipe:"Halfpipe",backcountry:"Backcountry",cross:"Boardercross"};
-const OPTIONAL=Object.keys(BRANCH); // every branch, Core riding included, has a switch in the branch chooser
+// Two sports, each with its own skills and progress. Snowboard progress stays at the top level of S (so old saves load
+// unchanged); ski progress lives in S.ski. P is the active sport's progress; the globals below follow the active sport.
+const BOARD_BRANCH={found:"Foundations",trunk:"Core riding",carving:"Carving",freeride:"Freeride",ground:"Ground tricks",jumps:"Jumps",rails:"Rails & boxes",pipe:"Halfpipe",backcountry:"Backcountry",cross:"Boardercross"};
+const SKI_BRANCH={found:"Foundations",trunk:"Core skiing",carving:"Carving",freeride:"Freeride",moguls:"Moguls",park:"Park",gates:"Gates",touring:"Touring"};
 const DEFAULT_ON={trunk:true,carving:true,freeride:true};
+let SKL, BRANCH, OPTIONAL, SHORT, BINFO, TRUNK_SECTION, WEAK, SP, P, byId={}, UNLOCKS={};
 const sn=id=>(typeof SHORT!=="undefined"&&SHORT[id])||byId[id].name;
-const isOn=b=>!!(S.branches||{})[b];
+const isOn=b=>!!(P.branches||{})[b];
 const shown=s=>isOn(s.branch);
 // Tiles hide a branch from the main screen only; Today's plan still uses every switched-on branch
-const visible=b=>isOn(b)&&!(S.hidden||{})[b];
-const WEAK={speed:"Speed control on steeper pitches",flats:"Getting stuck on flats"};
-const byId={}; SKILLS.forEach(s=>byId[s.id]=s);
+const visible=b=>isOn(b)&&!(P.hidden||{})[b];
 let storageOK=true, S;
 
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function freshProf(sp){
+  const X=SPORTS[sp],st={}; X.skills.forEach(s=>st[s.id]=s.start||"locked"); st[X.root]="done";
+  return {status:st,notes:{},videos:{},achieved:{[X.root]:""},plan:null,hidden:{},branches:Object.assign({},DEFAULT_ON)};
+}
 function fresh(){
-  const st={}; SKILLS.forEach(s=>st[s.id]=s.start||"locked"); st.T1="done";
-  return {v:1,status:st,notes:{},videos:{},achieved:{T1:""},plan:null,theme:"night",hidden:{},lastBackup:null,changes:0,branches:Object.assign({},DEFAULT_ON)};
+  const b=freshProf("board");
+  return {v:1,status:b.status,notes:{},videos:{},achieved:b.achieved,plan:null,theme:"night",hidden:{},lastBackup:null,changes:0,branches:b.branches,sport:"board",ski:freshProf("ski")};
 }
 function load(){
   try{
@@ -307,8 +315,10 @@ function load(){
     const raw=localStorage.getItem(KEY);
     S=raw?merge(JSON.parse(raw)):fresh();
   }catch(e){storageOK=false;S=fresh();document.getElementById("banner").classList.add("show")}
+  bindSport();
 }
-function merge(d){const f=fresh();const o=Object.assign(f,d);o.status=Object.assign(fresh().status,d.status||{});o.branches=Object.assign({},DEFAULT_ON,d.branches||{});o.hidden=Object.assign({},d.hidden||{});if(d.foundOpen&&!(d.branches||{}).hasOwnProperty("found"))o.branches.found=true;delete o.foundOpen;if(!THEMES.some(t=>t.id===d.theme))o.theme=d.sun?"sun":"night";delete o.sun;return o}
+function mergeSki(k){const f=freshProf("ski");k=k&&typeof k==="object"?k:{};const o=Object.assign(f,k);o.status=Object.assign(freshProf("ski").status,k.status||{});o.branches=Object.assign({},DEFAULT_ON,k.branches||{});o.hidden=Object.assign({},k.hidden||{});["notes","videos","achieved"].forEach(x=>o[x]=Object.assign({},k[x]||{}));return o}
+function merge(d){const f=fresh();const o=Object.assign(f,d);o.status=Object.assign(fresh().status,d.status||{});o.branches=Object.assign({},DEFAULT_ON,d.branches||{});o.hidden=Object.assign({},d.hidden||{});o.sport=d.sport==="ski"?"ski":"board";o.ski=mergeSki(d.ski);if(d.foundOpen&&!(d.branches||{}).hasOwnProperty("found"))o.branches.found=true;delete o.foundOpen;if(!THEMES.some(t=>t.id===d.theme))o.theme=d.sun?"sun":"night";delete o.sun;return o}
 function save(change=true,quiet=false){
   if(change)S.changes=(S.changes||0)+1;
   if(!storageOK)return;
@@ -317,7 +327,7 @@ function save(change=true,quiet=false){
   if(!quiet)dbxQueue();
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const st=id=>S.status[id]||"locked";
+const st=id=>P.status[id]||"locked";
 const preDone=s=>s.pre.every(p=>st(p)==="done");
 function viewState(s){const x=st(s.id);if(x!=="locked")return x;return preDone(s)?"next":"locked"}
 const LABEL={done:"Done",learning:"Learning",next:"Next up",locked:"Locked"};
@@ -330,23 +340,22 @@ function chips(s){
   if(s.tag==="lesson")h+='<span class="chip">🎓</span>';
   return h;
 }
-const SHORT={S1:"Heel sideslip",S2:"Falling leaf",S3:"Single turns",S4:"Button lift",S5:"Linking turns",T1:"Skidded turns · blue",T2:"Turn shape",T3:"Grippy turns · blue",T4:"Flat-base glide",T5:"Skating",T6:"Cat tracks",T7:"Short turns",T8:"Steeper blues",T9:"Hardpack & ice",T10:"Switch turns",T11:"Skidded turns · red",T12:"Grippy turns · red",T13:"Hockey stops",T14:"Rollers & chop",T15:"Switch · red",T16:"Groomed blacks",T17:"Sideslip · red",
+const BOARD_SHORT={S1:"Heel sideslip",S2:"Falling leaf",S3:"Single turns",S4:"Button lift",S5:"Linking turns",T1:"Skidded turns · blue",T2:"Turn shape",T3:"Grippy turns · blue",T4:"Flat-base glide",T5:"Skating",T6:"Cat tracks",T7:"Short turns",T8:"Steeper blues",T9:"Hardpack & ice",T10:"Switch turns",T11:"Skidded turns · red",T12:"Grippy turns · red",T13:"Hockey stops",T14:"Rollers & chop",T15:"Switch · red",T16:"Groomed blacks",T17:"Sideslip · red",
  C1:"Railroad tracks",C2:"First linked carves",C3:"Carving · blue",C4:"Carving · red",C5:"Edge angles",C6:"Dynamic turns",C7:"Turn radius",C8:"Switch carving",C9:"Carving at speed",C10:"Euro carves",
  F1:"Piste-edge soft snow",F2:"Small moguls",F3:"Powder",F4:"Tracked snow",F5:"Trees",F6:"Steep off-piste",F7:"Small drops",F8:"Chutes",F9:"Big-mountain lines"};
-const TRUNK_SECTION={title:"Core riding",root:"T1",lanes:[["Turns",["T3","T8","T17","T11","T12","T16"]],["Speed control",["T2","T13","T7","T9"]],["Terrain & switch",["T5","T4","T6","T14","T10","T15"]]]};
+const BOARD_TRUNK={title:"Core riding",root:"T1",lanes:[["Turns",["T3","T8","T17","T11","T12","T16"]],["Speed control",["T2","T13","T7","T9"]],["Terrain & switch",["T5","T4","T6","T14","T10","T15"]]]};
 function sections(){
   // Foundations come before core riding (T1 builds on them); other branches pair up below it
-  const sec=bs=>({lanes:bs.map(b=>[BRANCH[b],SKILLS.filter(s=>s.branch===b).map(s=>s.id)]),branches:bs});
+  const sec=bs=>({lanes:bs.map(b=>[BRANCH[b],SKL.filter(s=>s.branch===b).map(s=>s.id)]),branches:bs});
   const act=OPTIONAL.filter(b=>b!=="found"&&b!=="trunk"&&visible(b)), out=[...(visible("found")?[sec(["found"])]:[]),...(visible("trunk")?[TRUNK_SECTION]:[])];
   for(let i=0;i<act.length;i+=2){
     out.push(sec(act.slice(i,i+2)));
   }
   return out;
 }
-const UNLOCKS={}; SKILLS.forEach(s=>s.pre.forEach(p=>(UNLOCKS[p]=UNLOCKS[p]||[]).push(s.id)));
 let focus=null, hl=null;
 function toggleVis(br){
-  S.hidden=S.hidden||{}; if(S.hidden[br])delete S.hidden[br]; else S.hidden[br]=true;
+  P.hidden=P.hidden||{}; if(P.hidden[br])delete P.hidden[br]; else P.hidden[br]=true;
   if(hl&&!visible(hl))hl=null;
   if(focus&&!visible(byId[focus].branch))clearFocus();
   save(false); renderTree();
@@ -407,7 +416,7 @@ function renderTree(){
 }
 function renderProgress(){
   let h="";
-  for(const b in BRANCH){if(!isOn(b))continue;const all=SKILLS.filter(s=>s.branch===b);const d=all.filter(s=>st(s.id)==="done").length;
+  for(const b in BRANCH){if(!isOn(b))continue;const all=SKL.filter(s=>s.branch===b);const d=all.filter(s=>st(s.id)==="done").length;
     h+=`<button class="prog b-${b} ${visible(b)?"":"off"}" data-vis="${b}" aria-pressed="${visible(b)}" aria-label="${visible(b)?"Hide":"Show"} ${BRANCH[b]}"><div class="t">${BRANCH[b]}</div><div class="n">${d}/${all.length}${visible(b)?"":'<span class="hid">hidden</span>'}</div><div class="bar"><i style="width:${Math.round(d/all.length*100)}%"></i></div></button>`}
   const P=document.getElementById("progress");P.innerHTML=h;
   const act=OPTIONAL.filter(isOn);
@@ -437,7 +446,7 @@ function renderBar(){
   b.classList.add("show");document.body.classList.add("hasbar");document.body.style.setProperty("--barH",b.offsetHeight+"px");
   b.querySelector("#fx").onclick=clearFocus;
   b.querySelector("#fdet").onclick=()=>openSkill(focus);
-  b.querySelectorAll("[data-s]").forEach(k=>k.onclick=()=>{S.status[focus]=k.dataset.s;if(k.dataset.s==="done"&&!S.achieved[focus])S.achieved[focus]=today();save();renderTree();renderBar()});
+  b.querySelectorAll("[data-s]").forEach(k=>k.onclick=()=>{P.status[focus]=k.dataset.s;if(k.dataset.s==="done"&&!P.achieved[focus])P.achieved[focus]=today();save();renderTree();renderBar()});
 }
 function drawLines(){
   const cs=getComputedStyle(document.body),col=v=>cs.getPropertyValue(v).trim();
@@ -448,7 +457,7 @@ function drawLines(){
     let h=`<defs><marker id="ah${wrap.dataset.sec}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="${col("--accent")}"/></marker>
     <marker id="ah${wrap.dataset.sec}n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="${col("--next")}"/></marker></defs>`;
     const X=r=>r.left+r.width/2-W.left;
-    SKILLS.forEach(s=>{const a=box(s.id);if(!a)return;
+    SKL.forEach(s=>{const a=box(s.id);if(!a)return;
       s.pre.forEach(p=>{const b=box(p);if(!b)return;
         const f=focus&&(s.id===focus||p===focus);
         const straight=Math.abs(X(a)-X(b))<2;
@@ -468,7 +477,7 @@ function drawLines(){
 let cur=null;
 function openSkill(id){if(cur&&cur!==id&&document.getElementById("sheet").classList.contains("show"))detailStack.push(cur);cur=id;renderDetail();document.getElementById("sheet").classList.add("show");document.querySelector("#sheet .panel").scrollTop=0}
 function renderDetail(msg=""){
-  const s=byId[cur],x=st(s.id),notes=S.notes[s.id]||[],vids=S.videos[s.id]||[];
+  const s=byId[cur],x=st(s.id),notes=P.notes[s.id]||[],vids=P.videos[s.id]||[];
   const list=a=>"<ul>"+a.map(i=>"<li>"+esc(i)+"</li>").join("")+"</ul>";
   let h=`<button class="close" data-close>✕</button><h2>${esc(s.name)}</h2>
   <div class="sub"><span>${BRANCH[s.branch]}</span>·<span>${TAG[s.tag]}</span>${s.goal?'<span class="chip goal">★ Tignes goal</span>':""}${s.weak?`<span class="chip weak">⚑ ${WEAK[s.weak]}</span>`:""}</div>
@@ -484,26 +493,26 @@ function renderDetail(msg=""){
   <div class="card"><h3>Tignes & Val d'Isère</h3>${esc(s.area)}</div>
   ${s.pre.length?`<div class="card"><h3>Needs</h3><div class="pre">${s.pre.map(p=>`<button data-go="${p}">${st(p)==="done"?"✓ ":""}${esc(sn(p))}${visible(byId[p].branch)?"":" (hidden)"}</button>`).join("")}</div></div>`:""}
   ${(UNLOCKS[s.id]||[]).length?`<div class="card"><h3>Unlocks</h3><div class="pre">${UNLOCKS[s.id].map(p=>`<button data-go="${p}">${esc(sn(p))}${visible(byId[p].branch)?"":" (hidden)"}</button>`).join("")}</div></div>`:""}
-  <div class="card"><h3>Date achieved</h3><input type="date" id="achIn" value="${esc(S.achieved[s.id]||"")}"></div>
+  <div class="card"><h3>Date achieved</h3><input type="date" id="achIn" value="${esc(P.achieved[s.id]||"")}"></div>
   <div class="card"><h3>Notes</h3>${notes.length?`<ul class="log">${notes.map((n,i)=>`<li><button class="del" data-dn="${i}" aria-label="Delete note">✕</button><div class="d">${esc(n.d)}${n.hw?' · <b class="hwb">Homework</b>':""}</div>${esc(n.t)}</li>`).slice().reverse().join("")}</ul>`:'<span class="muted">No notes yet.</span>'}</div>
   <div class="card"><h3>Video links</h3>${vids.length?`<ul class="log">${vids.map((v,i)=>`<li><button class="del" data-dv="${i}" aria-label="Delete link">✕</button><a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a></li>`).join("")}</ul>`:""}
   <div class="noteRow" style="margin-top:8px"><input type="url" id="vidIn" placeholder="Paste a video link"><button class="btn" id="vidAdd">Add</button></div></div>`;
   const p=document.getElementById("detail"); p.innerHTML=h;
   p.querySelector("[data-close]").onclick=closeAll;
   p.querySelectorAll(".status button").forEach(b=>b.onclick=()=>setStatus(s.id,b.dataset.s));
-  p.querySelector("#noteSave").onclick=()=>{const t=p.querySelector("#noteIn").value.trim();if(!t)return;(S.notes[s.id]=S.notes[s.id]||[]).push({d:today(),t});save();renderDetail("Note saved ✓")};
-  p.querySelector("#achIn").onchange=e=>{S.achieved[s.id]=e.target.value;save()};
-  p.querySelector("#vidAdd").onclick=()=>{const v=p.querySelector("#vidIn").value.trim();if(!v)return;(S.videos[s.id]=S.videos[s.id]||[]).push(v);save();renderDetail("Link added ✓")};
-  p.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{S.notes[s.id].splice(+b.dataset.dn,1);save();renderDetail("Note deleted")});
-  p.querySelectorAll("[data-dv]").forEach(b=>b.onclick=()=>{S.videos[s.id].splice(+b.dataset.dv,1);save();renderDetail("Link deleted")});
+  p.querySelector("#noteSave").onclick=()=>{const t=p.querySelector("#noteIn").value.trim();if(!t)return;(P.notes[s.id]=P.notes[s.id]||[]).push({d:today(),t});save();renderDetail("Note saved ✓")};
+  p.querySelector("#achIn").onchange=e=>{P.achieved[s.id]=e.target.value;save()};
+  p.querySelector("#vidAdd").onclick=()=>{const v=p.querySelector("#vidIn").value.trim();if(!v)return;(P.videos[s.id]=P.videos[s.id]||[]).push(v);save();renderDetail("Link added ✓")};
+  p.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{P.notes[s.id].splice(+b.dataset.dn,1);save();renderDetail("Note deleted")});
+  p.querySelectorAll("[data-dv]").forEach(b=>b.onclick=()=>{P.videos[s.id].splice(+b.dataset.dv,1);save();renderDetail("Link deleted")});
   p.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openSkill(b.dataset.go));
 }
 function setStatus(id,v){
   // Keep any typed note: save it together with the status change
   const ta=document.getElementById("noteIn"); const t=ta&&ta.value.trim();
-  if(t)(S.notes[id]=S.notes[id]||[]).push({d:today(),t});
-  S.status[id]=v;
-  if(v==="done"&&!S.achieved[id])S.achieved[id]=today();
+  if(t)(P.notes[id]=P.notes[id]||[]).push({d:today(),t});
+  P.status[id]=v;
+  if(v==="done"&&!P.achieved[id])P.achieved[id]=today();
   save();renderTree();renderDetail(t?"Status + note saved ✓":"Status saved ✓");
 }
 function closeAll(){["sheet","planSheet","menuSheet","brSheet"].forEach(i=>document.getElementById(i).classList.remove("show"));renderTree();if(focus)renderBar()}
@@ -514,7 +523,7 @@ function closeAll(){["sheet","planSheet","menuSheet","brSheet"].forEach(i=>docum
 // With buddy (Sophie; assume a similar level, make no other assumptions) and Solo: homework from the last lesson first, then skills to practise.
 const DAYS={lesson:"🎓 Lesson",buddy:"👥 With buddy",solo:"Solo"};
 function homework(){ // homework notes, newest first
-  const out=[];for(const id in S.notes)(S.notes[id]||[]).forEach((n,i)=>{if(n&&n.hw&&byId[id])out.push({id,i,d:n.d,t:n.t})});
+  const out=[];for(const id in P.notes)(P.notes[id]||[]).forEach((n,i)=>{if(n&&n.hw&&byId[id])out.push({id,i,d:n.d,t:n.t})});
   return out.sort((a,b)=>b.d.localeCompare(a.d));
 }
 function lastHomework(){const h=homework();return h.length?h.filter(x=>x.d===h[0].d):[]}
@@ -523,7 +532,7 @@ function reasons(s){
   if(lastHomework().some(h=>h.id===s.id))r.push("it's homework from your last lesson");
   if(x==="learning")r.push("you're already learning it, so consolidating it pays off fastest");
   else if(preDone(s))r.push("everything it builds on is done, so it's next on the tree");
-  if(s.goal)r.push("it's one of your Tignes goals (reds + first carves)");
+  if(s.goal)r.push(`it's one of your Tignes goals (${SP.goalShort})`);
   if(s.weak)r.push("it works on a weak spot: "+WEAK[s.weak].toLowerCase());
   return r;
 }
@@ -536,10 +545,10 @@ function score(s){
 // Skills to practise without an instructor or guide
 // (homework from the last lesson always counts, whatever its status or tag: the instructor set it)
 const practiceable=()=>{const hw=new Set(lastHomework().map(h=>h.id));
-  return SKILLS.filter(s=>shown(s)&&st(s.id)!=="done"&&(hw.has(s.id)||(s.tag!=="lesson"&&(st(s.id)==="learning"||preDone(s))))).sort((a,b)=>score(b)-score(a))};
+  return SKL.filter(s=>shown(s)&&st(s.id)!=="done"&&(hw.has(s.id)||(s.tag!=="lesson"&&(st(s.id)==="learning"||preDone(s))))).sort((a,b)=>score(b)-score(a))};
 function makePlan(type){
   const items=type==="lesson"?[]:practiceable().slice(0,type==="buddy"?2:3).map(s=>({id:s.id}));
-  S.plan={date:today(),type,items};save();renderPlan();
+  P.plan={date:today(),type,items};save();renderPlan();
 }
 const strip=t=>t.replace(/\.$/,"");
 function how(s,type){
@@ -557,27 +566,27 @@ function homeworkCard(){
   return `<div class="pitem hw"><div class="role">Homework from your lesson on ${esc(new Date(h[0].d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</div><ul class="hwl">${h.map(x=>`<li><span><b>${esc(byId[x.id].name)}</b>: ${esc(x.t)}</span><button class="btn plain" data-open="${x.id}">Open</button></li>`).join("")}</ul></div>`;
 }
 function lessonView(msg){
-  const name=s=>esc(s.name), L=SKILLS.filter(s=>shown(s)&&st(s.id)==="learning"), N=SKILLS.filter(s=>shown(s)&&st(s.id)==="locked"&&preDone(s)).sort((a,b)=>score(b)-score(a)).slice(0,3);
+  const name=s=>esc(s.name), L=SKL.filter(s=>shown(s)&&st(s.id)==="learning"), N=SKL.filter(s=>shown(s)&&st(s.id)==="locked"&&preDone(s)).sort((a,b)=>score(b)-score(a)).slice(0,3);
   const hw=lastHomework(), opt=(s,sel)=>`<option value="${s.id}" ${sel?"selected":""}>${name(s)}</option>`;
-  const rest=SKILLS.filter(s=>shown(s)&&!L.includes(s)&&!N.includes(s)&&s.branch!=="found");
+  const rest=SKL.filter(s=>shown(s)&&!L.includes(s)&&!N.includes(s)&&s.branch!=="found");
   const todays=homework().filter(x=>x.d===today());
   return `<div class="pitem"><div class="role">Brief for your instructor</div>
-  <ul class="brief"><li>Goofy (right foot forward). Passed Hemel level 5 and did a level 5–6 day.</li>
+  <ul class="brief"><li>${SP.who}</li>
   <li><b>Learning now:</b> ${L.map(name).join(", ")||"nothing marked yet"}</li>
   <li><b>Next on my list:</b> ${N.map(name).join(", ")||"—"}</li>
   <li><b>Weak spots:</b> ${Object.values(WEAK).map(w=>w.toLowerCase()).join("; ")}</li>
-  <li><b>Trip goal:</b> comfortable on reds and first carves</li>
+  <li><b>Trip goal:</b> ${SP.goal}</li>
   ${hw.length&&hw[0].d!==today()?`<li><b>Homework from last time:</b> ${hw.map(x=>`${name(byId[x.id])} (${esc(x.t)})`).join("; ")}</li>`:""}</ul>
   <p class="muted">Then do what your instructor says; the app doesn't pick the lesson.</p></div>
   <div class="pitem"><div class="role">After the lesson: homework</div>
   <label class="muted" for="hwSkill">Skill</label>
   <select id="hwSkill">${L.length?`<optgroup label="Learning now">${L.map((s,i)=>opt(s,!i)).join("")}</optgroup>`:""}${N.length?`<optgroup label="Next up">${N.map((s,i)=>opt(s,!L.length&&!i)).join("")}</optgroup>`:""}<optgroup label="Everything else">${rest.map(s=>opt(s,false)).join("")}</optgroup></select>
-  <textarea id="hwIn" placeholder="What did your instructor set? e.g. hockey stops on toeside, within 3 board lengths"></textarea>
+  <textarea id="hwIn" placeholder="What did your instructor set? e.g. ${SP.hwEg}"></textarea>
   <button class="btn wide" id="hwSave">Save homework</button><div class="saved">${msg||""}</div>
   ${todays.length?`<ul class="hwl">${todays.map(x=>`<li><span><b>${name(byId[x.id])}</b>: ${esc(x.t)}</span></li>`).join("")}</ul>`:""}</div>`;
 }
 function renderPlan(msg=""){
-  const p=document.getElementById("plan"), pl=S.plan&&S.plan.date===today()&&DAYS[S.plan.type]?S.plan:null;
+  const p=document.getElementById("plan"), pl=P.plan&&P.plan.date===today()&&DAYS[P.plan.type]?P.plan:null;
   let h=`<button class="close" data-close>✕</button><h2>Today's plan</h2><div class="muted">What kind of day is it?</div>
   <div class="seg seg3">${Object.entries(DAYS).map(([k,v])=>`<button data-t="${k}" class="${pl&&pl.type===k?"on":""}">${v}</button>`).join("")}</div>`;
   if(!pl)h+='<p class="muted">Lesson: a brief for your instructor and a place to log homework. With buddy or Solo: your homework first, then 2–3 skills to practise.</p>';
@@ -585,18 +594,18 @@ function renderPlan(msg=""){
   else{
     h+=homeworkCard();
     if(!pl.items.length)h+='<p>Nothing else to suggest right now. Mark a skill as Learning, or open the tree to choose one.</p>';
-    pl.items.forEach(it=>{const s=byId[it.id];if(!s)return;const n=(S.notes[it.id]||[]).filter(x=>!x.hw).slice(-1)[0];
-      h+=`<div class="pitem"><div class="role">${pl.type==="buddy"?"Ride it together":"Practice"}</div><h3>${esc(s.name)}</h3>
+    pl.items.forEach(it=>{const s=byId[it.id];if(!s)return;const n=(P.notes[it.id]||[]).filter(x=>!x.hw).slice(-1)[0];
+      h+=`<div class="pitem"><div class="role">${pl.type==="buddy"?SP.together:"Practice"}</div><h3>${esc(s.name)}</h3>
       <p>Picked because ${esc(reasons(s).join("; "))}.</p><p>${esc(how(s,pl.type))}</p>${n?`<p class="last">Your last note (${esc(n.d)}): ${esc(n.t)}</p>`:""}
       <button class="btn plain wide" data-open="${s.id}">Open skill & log</button></div>`});
   }
   p.innerHTML=h;
   p.querySelector("[data-close]").onclick=closeAll;
-  p.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{S.lastType=b.dataset.t;makePlan(b.dataset.t)});
+  p.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{P.lastType=b.dataset.t;makePlan(b.dataset.t)});
   p.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{document.getElementById("planSheet").classList.remove("show");openSkill(b.dataset.open)});
   const hs=p.querySelector("#hwSave");
   if(hs)hs.onclick=()=>{const id=p.querySelector("#hwSkill").value,t=p.querySelector("#hwIn").value.trim();if(!t||!byId[id])return;
-    (S.notes[id]=S.notes[id]||[]).push({d:today(),t,hw:true});save();renderPlan("Homework saved ✓")};
+    (P.notes[id]=P.notes[id]||[]).push({d:today(),t,hw:true});save();renderPlan("Homework saved ✓")};
 }
 document.getElementById("planBtn").onclick=()=>{renderPlan();document.getElementById("planSheet").classList.add("show")};
 
@@ -613,11 +622,11 @@ async function copyBackup(){
   catch(e){const ta=document.getElementById("pasteIn");ta.value=backupText();ta.select();menuMsg("Couldn't copy automatically — the backup text is in the box below, copy it from there.")}
 }
 function importText(t){
-  try{const o=JSON.parse(t);const d=o.data||o;if(!d.status)throw 0;S=merge(d);save(false);renderTree();applyTheme();menuMsg("Backup restored ✓");return true}
+  try{const o=JSON.parse(t);const d=o.data||o;if(!d.status)throw 0;S=merge(d);resetView();bindSport();save(false);renderTree();applyTheme();menuMsg("Backup restored ✓");return true}
   catch(e){menuMsg("That doesn't look like a valid backup.");return false}
 }
 function menuMsg(t){const m=document.getElementById("menuMsg");if(m)m.textContent=t}
-const BINFO={
+const BOARD_BINFO={
  found:{d:"Hemel stages 1–4, already done: sideslip, falling leaf, single turns, button lift and linking turns. Show it to look back at the basics.",lo:1,hi:1},
  trunk:{d:"The main path from linked skidded turns on blue up to reds and groomed blacks: turn shape, grippy turns, speed control, flats, ice and switch. Carving and Freeride build on it.",lo:2,hi:3},
  ground:{d:"Tricks on the piste without jumps: ollies, presses, butters and spins. The lowest-risk way into freestyle, and it builds pop and balance for everything else.",lo:2,hi:3},
@@ -629,12 +638,39 @@ const BINFO={
  pipe:{d:"Riding the walls of a halfpipe, pumping for speed, then airs. Needs strong turns on reds; pipes aren't built every season.",lo:3,hi:4},
  backcountry:{d:"Beyond the lifts: avalanche skills, hiking and splitboard touring. Starts with an avalanche course anyone can take; the riding needs powder skills.",lo:3,hi:4},
 };
+const SPORTS={
+ board:{name:"Snowboard",icon:"🏂",skills:SKILLS,branch:BOARD_BRANCH,short:BOARD_SHORT,binfo:BOARD_BINFO,trunk:BOARD_TRUNK,root:"T1",
+  weak:{speed:"Speed control on steeper pitches",flats:"Getting stuck on flats"},
+  foot:"Goofy stance: right foot forward; toeside turns go to your left, heelside to your right.",
+  who:"Goofy (right foot forward). Passed Hemel level 5 and did a level 5–6 day.",
+  goal:"comfortable on reds and first carves",goalShort:"reds + first carves",
+  hwEg:"hockey stops on toeside, within 3 board lengths",together:"Ride it together",brHint:"Show or hide tricks, park, backcountry and more"},
+ ski:{name:"Ski",icon:"⛷",skills:SKI_SKILLS,branch:SKI_BRANCH,short:SKI_SHORT,binfo:SKI_BINFO,root:"KT1",
+  trunk:{title:"Core skiing",root:"KT1",lanes:[["Turns",["KT6","KT14","KT7","KT11","KT12"]],["Speed control",["KT2","KT3","KT13","KT5","KT9"]],["Terrain",["KT4","KT8","KT15","KT10"]]]},
+  weak:{speed:"Speed control on steeper pitches"},
+  foot:"Ski tree. Your snowboard progress is kept; switch back in ☰ → Sport.",
+  who:"Intermediate skier: skied reds on my last trip, parallel turns on blue. Still working on sideslipping, hockey stops and skating. I also snowboard.",
+  goal:"confident on reds: short turns on reds and first carves",goalShort:"confident reds, short turns + first carves",
+  hwEg:"short turns with a pole plant, in a 4 m corridor",together:"Ski it together",brHint:"Show or hide moguls, park, touring and more"}
+};
+function bindSport(){
+  if(!SPORTS[S.sport])S.sport="board";
+  SP=SPORTS[S.sport]; P=S.sport==="ski"?S.ski:S;
+  SKL=SP.skills; BRANCH=SP.branch; OPTIONAL=Object.keys(BRANCH); SHORT=SP.short; BINFO=SP.binfo; TRUNK_SECTION=SP.trunk; WEAK=SP.weak;
+  byId={}; SKL.forEach(s=>byId[s.id]=s);
+  UNLOCKS={}; SKL.forEach(s=>s.pre.forEach(p=>(UNLOCKS[p]=UNLOCKS[p]||[]).push(s.id)));
+  document.getElementById("sportTag").textContent=S.sport==="ski"?" · Ski":"";
+  document.getElementById("footNote").textContent=SP.foot;
+}
+// Close focus, highlight and details: their skill IDs belong to the old sport
+function resetView(){focus=null;hl=null;cur=null;detailStack=[];document.getElementById("fbar").classList.remove("show");document.body.classList.remove("hasbar");document.getElementById("sheet").classList.remove("show")}
+function setSport(sp){resetView();S.sport=sp;bindSport();save(false);renderTree()}
 const LEVELS=["Beginner","Intermediate","Advanced","Expert"];
 function levelBar(lo,hi){
   return `<div class="lvl">${LEVELS.map((L,i)=>`<span class="${i+1>=lo&&i+1<=hi?"in":""}">${L}</span>`).join("")}</div>`;
 }
 function startHint(b){
-  const first=SKILLS.filter(s=>s.branch===b).find(s=>st(s.id)!=="done");
+  const first=SKL.filter(s=>s.branch===b).find(s=>st(s.id)!=="done");
   if(!first)return "All done ✓";
   if(st(first.id)==="learning")return `Learning now: ${esc(sn(first.id))}`;
   const miss=first.pre.filter(p=>st(p)!=="done");
@@ -645,16 +681,17 @@ function renderBranches(){
   const p=document.getElementById("brpanel");
   p.innerHTML=`<button class="close" data-close>✕</button><h2>Choose branches</h2>
   <p class="muted" style="margin-right:52px">Branches are listed from easiest to hardest to start; the bar shows the level range each one covers. Hidden branches keep your progress and are left out of Today's plan.</p>
-  <div class="brlist">${OPTIONAL.slice().sort((x,y)=>BINFO[x].lo-BINFO[y].lo||BINFO[x].hi-BINFO[y].hi||OPTIONAL.indexOf(x)-OPTIONAL.indexOf(y)).map(b=>{const all=SKILLS.filter(s=>s.branch===b),d=all.filter(s=>st(s.id)==="done").length,I=BINFO[b];
+  <div class="brlist">${OPTIONAL.slice().sort((x,y)=>BINFO[x].lo-BINFO[y].lo||BINFO[x].hi-BINFO[y].hi||OPTIONAL.indexOf(x)-OPTIONAL.indexOf(y)).map(b=>{const all=SKL.filter(s=>s.branch===b),d=all.filter(s=>st(s.id)==="done").length,I=BINFO[b];
     return `<div class="bri b-${b} ${isOn(b)?"on":""}"><div class="top"><div><b>${BRANCH[b]}</b><div class="muted">${all.length} skills · ${d} done</div></div><button data-b="${b}" class="${isOn(b)?"on":""}" role="switch" aria-checked="${isOn(b)}" aria-label="Show ${BRANCH[b]}"><span class="sw"></span></button></div>
     <p>${I.d}</p>${levelBar(I.lo,I.hi)}<div class="hint">${startHint(b)}</div></div>`}).join("")}</div>`;
   p.querySelector("[data-close]").onclick=closeAll;
-  p.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>{S.branches[x.dataset.b]=!isOn(x.dataset.b);if(hl&&!isOn(hl))hl=null;if(focus&&!shown(byId[focus])){focus=null;document.getElementById("fbar").classList.remove("show");document.body.classList.remove("hasbar")}save(false);renderBranches();renderTree()});
+  p.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>{P.branches[x.dataset.b]=!isOn(x.dataset.b);if(hl&&!isOn(hl))hl=null;if(focus&&!shown(byId[focus])){focus=null;document.getElementById("fbar").classList.remove("show");document.body.classList.remove("hasbar")}save(false);renderBranches();renderTree()});
 }
 function renderMenu(){
   const p=document.getElementById("menu");
   p.innerHTML=`<button class="close" data-close>✕</button><h2>Settings & backup</h2>
-  <div class="card"><div class="toggle"><span><b>Branches</b><br><span class="muted">Show or hide tricks, park, backcountry and more</span></span><button class="btn" id="brM">Choose</button></div></div>
+  <div class="card"><h3>Sport</h3><div class="seg">${Object.entries(SPORTS).map(([k,x])=>`<button data-sport="${k}" class="${S.sport===k?"on":""}" aria-pressed="${S.sport===k}">${x.icon} ${x.name}</button>`).join("")}</div><p class="muted">Each sport has its own tree, progress, notes and plan. Backups include both.</p></div>
+  <div class="card"><div class="toggle"><span><b>Branches</b><br><span class="muted">${SP.brHint}</span></span><button class="btn" id="brM">Choose</button></div></div>
   <div class="card"><h3>Theme</h3><div class="themes">${THEMES.map(t=>`<button data-theme="${t.id}" class="${S.theme===t.id?"on":""}" aria-pressed="${S.theme===t.id}"><span class="tsw" style="background:${t.sw}"></span>${t.name}</button>`).join("")}</div><p class="muted">Sun is the high-contrast one for bright days.</p></div>
   ${DBX_KEY?`<div class="card"><h3>Dropbox</h3><div id="dbxBox">${dbxCard()}</div></div>`:""}
   <div class="card"><h3>Backup</h3><p class="muted">Progress is saved on this phone. ${storageOK?"Saving is working ✓":"<b style='color:var(--danger)'>Saving is NOT working in this browser.</b>"} Last backup: <span id="lastB">${S.lastBackup||"never"}</span>.</p>
@@ -665,6 +702,7 @@ function renderMenu(){
   <div class="saved" id="menuMsg"></div>
   <div class="card"><h3>Reset</h3><button class="btn plain wide" id="rst">Reset all progress</button><div id="rstC"></div></div>`;
   p.querySelector("[data-close]").onclick=closeAll;
+  p.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{if(S.sport===b.dataset.sport)return;setSport(b.dataset.sport);renderMenu()});
   p.querySelector("#brM").onclick=()=>{document.getElementById("menuSheet").classList.remove("show");openBranches()};
   p.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{S.theme=b.dataset.theme;save(false);applyTheme();renderMenu()});
   p.querySelector("#expB").onclick=exportFile;
@@ -673,7 +711,7 @@ function renderMenu(){
   p.querySelector("#impT").onclick=()=>importText(p.querySelector("#pasteIn").value);
   dbxWire();
   p.querySelector("#rst").onclick=()=>{p.querySelector("#rstC").innerHTML='<p>This deletes all statuses, notes and links. Back up first.${D.refresh?" Dropbox keeps a dated copy from each day in Apps/On Edge/backups.":""}</p><button class="btn wide" id="rstY" style="border-color:var(--danger);color:var(--danger)">Yes, reset everything</button>';
-    p.querySelector("#rstY").onclick=()=>{S=fresh();save(false);applyTheme();renderTree();renderMenu();menuMsg("Reset done.")}};
+    p.querySelector("#rstY").onclick=()=>{S=fresh();resetView();bindSport();save(false);applyTheme();renderTree();renderMenu();menuMsg("Reset done.")}};
 }
 document.getElementById("fileIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f);e.target.value=""};
 document.getElementById("menuBtn").onclick=()=>{dbxMsg="";renderMenu();document.getElementById("menuSheet").classList.add("show")};

@@ -5,9 +5,10 @@ Personal snowboard skill tree PWA for Dan (goofy, intermediate). It's live at da
 **Read `docs/DESIGN.md` before making changes.** It records the agreed requirements, the BASI-based content rules, the UI decisions and the acceptance checks.
 
 ## Files
-- `skills.js`: all skill content (the `SKILLS` array). Edit content here.
+- `skills.js`: all snowboard skill content (the `SKILLS` array). Edit content here.
+- `skills_ski.js`: the ski tree (`SKI_SKILLS`, `SKI_SHORT`, `SKI_BINFO`), shown with ☰ → Sport.
 - `app.html`: UI, styles and logic. It has a `/*__SKILLS__*/` placeholder.
-- `index.html`: **generated** by `python3 build.py`, which inlines skills.js into app.html. Never edit it by hand.
+- `index.html`: **generated** by `python3 build.py`, which inlines skills.js and skills_ski.js into app.html. Never edit it by hand.
 - `sw.js`: service worker for offline use.
 - `manifest.webmanifest`, `icon-*.png`: PWA install.
 - `tests/`: Playwright browser tests (`sh tests/run_all.sh`).
