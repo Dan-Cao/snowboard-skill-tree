@@ -61,6 +61,8 @@ Added Dec 2026. Dan also skis and will ski the **second week** of the trip, with
 - **Branches:** Foundations (done, off by default), Core skiing (lanes: Turns, Speed control, Terrain), and Carving and Freeride (on by default). Moguls, Park, Gates and Touring are off by default and reuse the colours of Ground tricks, Jumps, Boardercross and Backcountry.
 - **Starting point (Dan, Dec 2026):** foundations and basic parallel on blue are done. Sideslip/hockey stop, skating, turn shape, pole plant, edging and parallel on red are being learned.
 - **Ski goals (★):** short turns on reds, railroad tracks, and linked carves. The weak spot is assumed to be speed control on steeper pitches, the same as on the board.
+- **Progresspedia links** for ski point to progresspedia.org/courses/skiing/, and the note has no goofy mirroring hint. In Dec 2026 most ski pages were still empty placeholders, so only pages with real content are linked (15 skills). Recheck as the course fills in: carving, short turns, moguls, powder, steeps and park.
+- **Small drops** (KF7, Freeride) was added at Dan's request. Progresspedia's small-drops page was empty, so the content follows general practice and the natural-features guide, and was independently reviewed.
 - **Today's plan and the instructor brief** use the active sport. The ski brief describes Dan as a skier, not goofy and not Hemel levels.
 
 ## Today's plan

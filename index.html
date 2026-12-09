@@ -729,6 +729,8 @@ const SKILLS = [
 ];
 
 // Ski skill tree (☰ → Sport). build.py inlines this after skills.js.
+// pp: Progresspedia guide pages, slug after progresspedia.org/courses/skiing/. Many ski pages are still empty
+// placeholders (checked Dec 2026): only link pages with real content.
 // Same fields as skills.js. IDs are prefixed with K so they never clash with snowboard IDs.
 // Skiing has no stance, so there's no goofy left/right here: use outside/inside/downhill/uphill ski.
 // Order and terms follow BASI ski teaching: plough → plough-parallel → basic parallel → dynamic parallel,
@@ -738,52 +740,52 @@ const SKILLS = [
 // Ski week goal (★): confident reds, short turns on reds and first carves.
 const SKI_SKILLS = [
 // ───────────── FOUNDATIONS (done; off by default) ─────────────
-{ id:"KS1", branch:"found", name:"Plough glide & plough stop", desc:"Gliding in a plough (wedge) and controlling speed or stopping by widening the tails.", tag:"lesson", pre:[], start:"done",
+{ id:"KS1", branch:"found", name:"Plough glide & plough stop", desc:"Gliding in a plough (wedge) and controlling speed or stopping by widening the tails.", pp:[["Straight run","straight-run"], ["Wedge stop","wedge-stop"]], tag:"lesson", pre:[], start:"done",
   test:"Plough glide 30 m down a green, then come to a controlled stop within 3 m when a partner calls 'stop', 3 times.",
   drills:["Tips close, tails apart, knees soft, weight centred over both feet.","Push the tails wider to slow, let them narrow to speed up."],
   mistakes:["Sitting back so the skis run away.","Crossing the tips by pressing on the inside edges too hard."],
   area:"Beginner areas at Tignes Le Lac and Val d'Isère village, if you want a first-morning warm-up." },
-{ id:"KS2", branch:"found", name:"Linked plough turns", desc:"Linking turns in a plough by steering the legs and weighting the outside ski.", tag:"lesson", pre:["KS1"], start:"done",
+{ id:"KS2", branch:"found", name:"Linked plough turns", desc:"Linking turns in a plough by steering the legs and weighting the outside ski.", pp:[["Wedge turns","wedge-turns"], ["Linked wedge turns","linked-wedge-turns"]], tag:"lesson", pre:["KS1"], start:"done",
   test:"10 linked plough turns down a green, finishing each one across the hill.",
   drills:["Turn the legs and feet, not the shoulders.","Feel more weight on the outside ski as each turn finishes."],
   mistakes:["Twisting the upper body to turn.","Leaning into the hill so the outside ski has no pressure."],
   area:"The beginner (green) zones at Tignes Le Lac and Val Claret." },
-{ id:"KS3", branch:"found", name:"Chairlifts & drag lifts on skis", desc:"Loading and unloading chairs and drag lifts with poles in one hand and skis pointing straight.", tag:"either", pre:["KS1"], start:"done",
+{ id:"KS3", branch:"found", name:"Chairlifts & drag lifts on skis", desc:"Loading and unloading chairs and drag lifts with poles in one hand and skis pointing straight.", pp:[["The chairlift","the-chairlift"], ["Button lifts","button-lift-and-t-bar"]], tag:"either", pre:["KS1"], start:"done",
   test:"3 drag-lift rides and 3 chairlift rides in a row without coming off, then skiing clear of the unload area.",
   drills:["Drag lift: stand tall, don't sit on the button, keep the skis in the track.","Chair: poles in the inside hand, look back for the chair, sit down and lower the bar."],
   mistakes:["Sitting on the drag button.","Standing still in the unload area."],
   area:"Both resorts still have drag lifts, marked 'téléski' on the piste map." },
-{ id:"KS4", branch:"found", name:"Plough-parallel turns", desc:"Starting each turn in a plough and bringing the skis parallel once they point down the hill.", tag:"lesson", pre:["KS2"], start:"done",
+{ id:"KS4", branch:"found", name:"Plough-parallel turns", desc:"Starting each turn in a plough and bringing the skis parallel once they point down the hill.", pp:[["Plough parallel","wedge-christie"]], tag:"lesson", pre:["KS2"], start:"done",
   test:"10 linked turns on a blue where the skis match (become parallel) before the end of every turn.",
   drills:["Open into a small plough to start the turn, then slide the inside ski in to match.","Each run, try to match earlier in the turn."],
   mistakes:["Staying in the plough the whole turn.","Lifting the inside ski to match instead of sliding it in."],
   area:"Wide blues in any sector." },
 // ───────────── CORE SKIING ─────────────
-{ id:"KT1", branch:"trunk", row:1, col:"span", name:"Basic parallel turns on blue", desc:"Linked turns with the skis parallel all the way through, skidding to control speed. The base of everything.", tag:"solo", pre:["KS4"], start:"done",
+{ id:"KT1", branch:"trunk", row:1, col:"span", name:"Basic parallel turns on blue", desc:"Linked turns with the skis parallel all the way through, skidding to control speed. The base of everything.", pp:[["Parallel turns","parallel-turns"]], tag:"solo", pre:["KS4"], start:"done",
   test:"10 linked parallel turns on a groomed blue with no plough at the start of any turn, stopping wherever you choose.",
   drills:["Flatten both skis together at the end of each turn, then steer both legs into the new turn.","Ski in a set corridor (e.g. between two piste markers).","Follow a friend's line for a whole run.","Fore–aft balance: feel your shins lightly against the boot fronts the whole turn, never your calves against the backs."],
   mistakes:["The uphill ski stepping out into a small plough to start the turn.","Weight on the inside ski, so the outside ski slides away."],
   area:"Wide blues around Tignes Le Lac and Val Claret are good warm-up runs." },
 
-{ id:"KT2", branch:"trunk", row:2, col:0, name:"Speed control by turn shape", desc:"Using the shape of each turn, finishing across the hill, to set your speed instead of braking.", tag:"either", pre:["KT1"], weak:"speed", start:"learning",
+{ id:"KT2", branch:"trunk", row:2, col:0, name:"Speed control by turn shape", desc:"Using the shape of each turn, finishing across the hill, to set your speed instead of braking.", pp:[["Turn shape & speed control","turn-shape-and-speed-control"]], tag:"either", pre:["KT1"], weak:"speed", start:"learning",
   test:"A full blue run where every turn finishes across the hill (a 'C' not a 'Z') and your speed never increases from top to bottom, and you stop within 2 turns when a partner calls 'stop' (3 times per run).",
   drills:["Turn-uphill finish: keep steering until the skis point slightly uphill and you nearly stop.","Garlands: traverse, let the skis drift towards the fall line, steer back across. Both directions.","Uphill swings (swing to the hill): from a shallow traverse, steer both skis uphill to a stop, then try from a steeper traverse.","Ski a run with no braking skids: only turn shape slows you."],
   mistakes:["Short flicks across the fall line, so speed builds every turn.","Pushing the tails out sideways to brake (a 'Z' turn) instead of finishing the turn.","Looking at your skis; look two turns ahead."] ,
   area:"Long blues down into Val Claret or Tignes Le Lac, where you can hold one speed for a long way." },
 
-{ id:"KT3", branch:"trunk", row:2, col:1, name:"Sideslip & hockey stop", desc:"Sliding sideways down a slope on both edges, and stopping fast by twisting both skis across the hill.", tag:"either", pre:["KT1"], weak:"speed", start:"learning",
+{ id:"KT3", branch:"trunk", row:2, col:1, name:"Sideslip & hockey stop", desc:"Sliding sideways down a slope on both edges, and stopping fast by twisting both skis across the hill.", pp:[["Side slip","side-slip"], ["Hockey stop","hockey-stop"]], tag:"either", pre:["KT1"], weak:"speed", start:"learning",
   test:"Sideslip 20 m down a blue facing each direction, then 5 hockey stops each way from a medium speed, stopping within 5 m.",
   drills:["Sideslip: skis across the hill, release the edges to slide, tilt them up to stop.","Hockey stop: from a straight run, unweight and twist both legs across the hill, then set the edges.","Practise to each side: stops to one side are nearly always weaker."],
   mistakes:["Leaning into the hill, so the skis slide away.","Turning the shoulders with the skis instead of keeping them facing downhill."],
   area:"Quiet blues; always stop at the side of the piste, never below a blind roll." },
 
-{ id:"KT13", branch:"trunk", row:3, col:0, name:"Pole plant & timing", desc:"A light pole touch at the start of each turn to set the rhythm and keep you facing downhill.", tag:"either", pre:["KT1"], start:"learning",
+{ id:"KT13", branch:"trunk", row:3, col:0, name:"Pole plant & timing", desc:"A light pole touch at the start of each turn to set the rhythm and keep you facing downhill.", pp:[["Pole plant","pole-plant"]], tag:"either", pre:["KT1"], start:"learning",
   test:"10 linked turns on a blue with a clean pole touch at the start of every turn, in a steady rhythm.",
   drills:["Swing the pole with your wrist, not your whole arm, and touch the snow down the hill from your boot.","Say 'touch, turn' out loud.","Keep both hands in view in front of you."],
   mistakes:["Dropping the hand back after the touch, which twists the body.","Stabbing the pole too far forward or too hard."],
   area:"Any groomed blue." },
 
-{ id:"KT4", branch:"trunk", row:3, col:1, name:"Skating & poling on flats", desc:"Keeping moving on flat links by skating and double-poling instead of stopping.", tag:"solo", pre:["KT1"], start:"learning",
+{ id:"KT4", branch:"trunk", row:3, col:1, name:"Skating & poling on flats", desc:"Keeping moving on flat links by skating and double-poling instead of stopping.", pp:[["Moving on the flat","moving-on-the-flat"]], tag:"solo", pre:["KT1"], start:"learning",
   test:"Skate 30 m on a flat link without stopping, then double-pole 30 m at a steady pace.",
   drills:["Skate: push off the edge of one ski, glide on the other, keep the tips apart.","Double-pole: plant both poles by your feet and push with your core, not just your arms.","Tuck slightly on gentle slopes into a flat to carry speed."],
   mistakes:["Standing up straight and running out of speed before the flat.","Skating with tips together so the skis cross."],
@@ -801,7 +803,7 @@ const SKI_SKILLS = [
   mistakes:["Pushing the tails out (skidding) to start the turn.","Leaning the whole body in instead of angling at the knees and hips."],
   area:"Gentle groomed blues, first thing in the morning on fresh corduroy." },
 
-{ id:"KT14", branch:"trunk", row:5, col:0, name:"Outside-ski balance", desc:"Standing balanced on the outside ski through the turn: the core of BASI balance and pressure work.", tag:"either", pre:["KT6"],
+{ id:"KT14", branch:"trunk", row:5, col:0, name:"Outside-ski balance", desc:"Standing balanced on the outside ski through the turn: the core of BASI balance and pressure work.", pp:[["Balance drills","balance-drills"]], tag:"either", pre:["KT6"],
   test:"10 linked turns on a blue, both ways, with the inside ski lifted a few cm from the fall line to the end of each turn.",
   drills:["Javelin turns: lift the inside ski and cross its tip over the outside ski.","Inside ski light: drag only its tip on the snow.","Hands forward and level, shins pressing the boot fronts."],
   mistakes:["Leaning the body into the turn to balance, so the outside ski slides away.","Sitting back as the inside ski lifts."],
@@ -901,7 +903,7 @@ const SKI_SKILLS = [
   mistakes:["Stiff legs, sitting back."],
   area:"Afternoon chopped-up snow at the edges of pistes.",
   safety:"Stay at the piste edge unless guided. Beyond it: Avalanche transceiver, shovel, probe, and the training to use them. Check the avalanche forecast. Go with a guide. Off-piste in France is unpatrolled: check your insurance covers off-piste rescue, and never go alone." },
-{ id:"KF4", branch:"freeride", row:14, col:1, name:"Trees", desc:"Short turns between trees, guided, picking gaps and keeping speed down.", tag:"lesson", pre:["KF2","KT9"],
+{ id:"KF4", branch:"freeride", row:14, col:1, name:"Trees", desc:"Short turns between trees, guided, picking gaps and keeping speed down.", pp:[["Tree skiing","tree-skiing"]], tag:"lesson", pre:["KF2","KT9"],
   test:"15 linked short turns through a guided tree run, no falls.",
   drills:["Look at the gaps, not the trees.","Short turns (KT9) in soft snow.","Ski with a partner and keep each other in sight."],
   mistakes:["Looking at the trees.","Too much speed."],
@@ -919,6 +921,13 @@ const SKI_SKILLS = [
   mistakes:["Hesitating at the top of each turn.","Landing on flat skis, so they slide."],
   area:"With a guide only.",
   safety:"Guided, with avalanche gear and training. Check the avalanche forecast. A fall in a couloir can mean sliding a long way. Off-piste in France is unpatrolled: check your insurance covers off-piste rescue." },
+
+{ id:"KF7", branch:"freeride", row:17, col:1, name:"Small drops & natural features", desc:"Small natural drops (under 1 m): check the landing first, then ski off and land in balance.", pp:[["Skiing natural terrain features","side-hits"]], tag:"lesson", pre:["KF3"],
+  test:"5 small natural drops (under 1 m) in one session, checking each landing first, landing on both skis with no fall and a controlled turn or stop within 3 turns.",
+  drills:["Start with rollers and small bumps inside the piste markers: absorb (flex) over them, then pop (extend) off them, and land soft.","Roll-off first: ski off a tiny drop without popping, pushing the feet forward over the edge and absorbing the landing.","Then add a small, even pop from both feet at the lip, knees up and hands in front in the air.","Look at the take-off and landing first: from below, from the lift, or by skiing past once.","Land on both skis at once and absorb with ankles, knees and hips, then ski away."],
+  mistakes:["Leaning back at the lip, so you land on the tails.","Too slow, so the tips drop onto the edge of the drop.","Looking down at the lip instead of at the landing.","Stiff legs on landing."],
+  area:"Small drops inside the piste markers after fresh snow, or with a guide.",
+  safety:"Helmet. Always check the landing first: it should be steeper than the take-off, not flat, and rocks hide under fresh snow. Never drop onto a slope you can't see, and never alone: a partner waits below, in sight. Avoid cornices and wind-loaded rolls. Outside the piste markers: Avalanche transceiver, shovel, probe, and the training to use them. Check the avalanche forecast. Go with a guide. Off-piste in France is unpatrolled: check your insurance covers off-piste rescue." },
 
 // ───────────── MOGULS ─────────────
 { id:"KM1", branch:"moguls", name:"Small moguls: round line", desc:"Skiing a small mogul field by turning round the bumps, using the sides to slow down.", tag:"lesson", pre:["KT9","KT10"],
@@ -943,13 +952,13 @@ const SKI_SKILLS = [
   area:"Black mogul runs; check the piste map and conditions first." },
 
 // ───────────── PARK ─────────────
-{ id:"KP1", branch:"park", name:"Skiing switch (backwards)", desc:"Skiing backwards with small linked turns, looking over your shoulder.", tag:"solo", pre:["KT1"],
+{ id:"KP1", branch:"park", name:"Skiing switch (backwards)", desc:"Skiing backwards with small linked turns, looking over your shoulder.", pp:[["Skiing switch","skiing-switch"]], tag:"solo", pre:["KT1"],
   test:"10 linked switch turns down a green, looking downhill over your shoulder, with a controlled stop.",
   drills:["Pizza backwards (tails together) on a flat area first.","Look over one shoulder, then the other, as you turn."],
   mistakes:["Not looking where you're going.","Sitting back on the tails."],
   area:"Quiet greens.",
   safety:"Only on quiet pistes: you can't see much behind you. Stop at the side." },
-{ id:"KP2", branch:"park", name:"Straight airs on small jumps", desc:"Small kickers skied straight, staying balanced in the air and landing on the landing slope.", tag:"lesson", pre:["KT3","KT7"],
+{ id:"KP2", branch:"park", name:"Straight airs on small jumps", desc:"Small kickers skied straight, staying balanced in the air and landing on the landing slope.", pp:[["Snow park safety","snow-park-safety"]], tag:"lesson", pre:["KT3","KT7"],
   test:"5 straight airs off a small kicker (table up to 4 m, lip up to 1 m), landing on the landing slope and skiing away.",
   drills:["Roll over the jump first without popping.","Small pop at the lip, hands forward, land on both skis at once.","Watch others to judge speed."],
   mistakes:["Leaning back on take-off.","Too slow, landing on the table or knuckle."],
@@ -961,7 +970,7 @@ const SKI_SKILLS = [
   mistakes:["Reaching down and leaning forward."],
   area:"Small kickers in the snowparks.",
   safety:"Helmet. Check the landing first; call 'dropping'." },
-{ id:"KP4", branch:"park", name:"Boxes", desc:"Sliding a low, wide box with the skis pointing forward (a 50-50).", tag:"lesson", pre:["KT1","KT3"],
+{ id:"KP4", branch:"park", name:"Boxes", desc:"Sliding a low, wide box with the skis pointing forward (a 50-50).", pp:[["Snow park safety","snow-park-safety"]], tag:"lesson", pre:["KT1","KT3"],
   test:"5 clean 50-50s along a beginner box (up to 3 m long, no more than 30 cm high), skiing away in balance.",
   drills:["Flat skis, centred, look at the end of the box.","Ride it slowly first."],
   mistakes:["Edging on the box, so the skis slip off.","Looking down."],
@@ -1009,7 +1018,7 @@ const SKI_SKILLS = [
 
 const SKI_SHORT={KS1:"Plough & stop",KS2:"Plough turns",KS3:"Lifts",KS4:"Plough-parallel",KT1:"Parallel · blue",KT2:"Turn shape",KT3:"Sideslip & stops",KT13:"Pole plant",KT4:"Skating & poling",KT5:"Short turns · blue",KT6:"Edging · blue",KT7:"Parallel · red",KT8:"Hardpack & ice",KT9:"Short turns · red",KT10:"Rollers & chop",KT11:"Dynamic parallel",KT12:"Groomed blacks",KT14:"Outside ski",KT15:"Flat light",
  KC1:"Railroad tracks",KC2:"Linked carves",KC3:"Carving reds",KC4:"Edge angles",KC5:"Carve radius",KC6:"Carving at speed",
- KF1:"Soft snow",KF2:"Powder",KF3:"Tracked snow",KF4:"Trees",KF5:"Steep off-piste",KF6:"Couloirs",
+ KF1:"Soft snow",KF2:"Powder",KF3:"Tracked snow",KF4:"Trees",KF5:"Steep off-piste",KF6:"Couloirs",KF7:"Small drops",
  KM1:"Small moguls",KM2:"Absorption",KM3:"Trough rhythm",KM4:"Black moguls",
  KP1:"Switch",KP2:"Straight airs",KP3:"Grabs",KP4:"Boxes",KP5:"180s",
  KB1:"Avalanche course",KB2:"Skinning",KB3:"Transitions",KG1:"Stubbies",KG2:"Timed course"};
