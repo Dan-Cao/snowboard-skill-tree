@@ -482,7 +482,7 @@ function renderDetail(msg=""){
   let h=`<button class="close" data-close>✕</button><h2>${esc(s.name)}</h2>
   <div class="sub"><span>${BRANCH[s.branch]}</span>·<span>${TAG[s.tag]}</span>${s.goal?'<span class="chip goal">★ Tignes goal</span>':""}${s.weak?`<span class="chip weak">⚑ ${WEAK[s.weak]}</span>`:""}</div>
   ${s.desc?`<p class="desc">${esc(s.desc)}</p>`:""}
-  ${s.pp&&s.pp.length?`<div class="ext"><span class="exl">Progresspedia</span>${s.pp.map(([t,u])=>`<a href="https://progresspedia.org/courses/snowboarding/${esc(u)}/" target="_blank" rel="noopener">${esc(t)} <span aria-hidden="true">↗</span></a>`).join("")}<span class="exn">Needs signal · may describe a regular stance, so mirror left/right for goofy</span></div>`:""}
+  ${s.pp&&s.pp.length?`<div class="ext"><span class="exl">Progresspedia</span>${s.pp.map(([t,u])=>`<a href="https://progresspedia.org/courses/${SP.pp}/${esc(u)}/" target="_blank" rel="noopener">${esc(t)} <span aria-hidden="true">↗</span></a>`).join("")}<span class="exn">${SP.ppNote}</span></div>`:""}
   <div class="status">${["locked","learning","done"].map(k=>`<button data-s="${k}" class="${x===k?"on":""}">${k==="locked"?"Locked":k==="learning"?"Learning":"Done ✓"}</button>`).join("")}</div>
   <div class="noteRow"><textarea id="noteIn" placeholder="Quick note (e.g. what the instructor said)"></textarea></div>
   <button class="btn wide" id="noteSave">Save note</button><div class="saved" id="savedMsg">${msg}</div>
@@ -644,14 +644,14 @@ const SPORTS={
   foot:"Goofy stance: right foot forward; toeside turns go to your left, heelside to your right.",
   who:"Goofy (right foot forward). Passed Hemel level 5 and did a level 5–6 day.",
   goal:"comfortable on reds and first carves",goalShort:"reds + first carves",
-  hwEg:"hockey stops on toeside, within 3 board lengths",together:"Ride it together",brHint:"Show or hide tricks, park, backcountry and more"},
+  hwEg:"hockey stops on toeside, within 3 board lengths",pp:"snowboarding",ppNote:"Needs signal · may describe a regular stance, so mirror left/right for goofy",together:"Ride it together",brHint:"Show or hide tricks, park, backcountry and more"},
  ski:{name:"Ski",icon:"⛷",skills:SKI_SKILLS,branch:SKI_BRANCH,short:SKI_SHORT,binfo:SKI_BINFO,root:"KT1",
   trunk:{title:"Core skiing",root:"KT1",lanes:[["Turns",["KT6","KT14","KT7","KT11","KT12"]],["Speed control",["KT2","KT3","KT13","KT5","KT9"]],["Terrain",["KT4","KT8","KT15","KT10"]]]},
   weak:{speed:"Speed control on steeper pitches"},
   foot:"Ski tree. Your snowboard progress is kept; switch back in ☰ → Sport.",
   who:"Intermediate skier: skied reds on my last trip, parallel turns on blue. Still working on sideslipping, hockey stops and skating. I also snowboard.",
   goal:"confident on reds: short turns on reds and first carves",goalShort:"confident reds, short turns + first carves",
-  hwEg:"short turns with a pole plant, in a 4 m corridor",together:"Ski it together",brHint:"Show or hide moguls, park, touring and more"}
+  hwEg:"short turns with a pole plant, in a 4 m corridor",pp:"skiing",ppNote:"Needs signal",together:"Ski it together",brHint:"Show or hide moguls, park, touring and more"}
 };
 function bindSport(){
   if(!SPORTS[S.sport])S.sport="board";
